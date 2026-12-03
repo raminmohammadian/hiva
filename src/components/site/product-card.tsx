@@ -7,8 +7,8 @@ export type ProductCardData = {
   slug: string;
   name: string;
   subtitle: string | null;
-  price: number;
-  compareAtPrice?: number | null;
+  priceToman: number;
+  compareAtPriceToman?: number | null;
   currency?: string;
   images: { url: string; alt: string }[];
   variants?: { size: string; color: string; colorHex: string | null; stock: number }[];
@@ -57,7 +57,7 @@ export function ProductCard({
         {soldOut ? (
           <span className="absolute right-3 top-3 bg-ivory/90 px-2.5 py-1 text-[0.7rem] text-ink">ناموجود</span>
         ) : null}
-        {!soldOut && product.compareAtPrice && product.compareAtPrice > product.price ? (
+        {!soldOut && product.compareAtPriceToman && product.compareAtPriceToman > product.priceToman ? (
           <span className="absolute right-3 top-3 bg-sage px-2.5 py-1 text-[0.7rem] text-ivory">قیمت آرشیو</span>
         ) : null}
         {typeof index === "number" ? (
@@ -76,10 +76,10 @@ export function ProductCard({
           ) : null}
         </div>
         <div className="shrink-0 text-left">
-          <p className="text-sm text-ink">{formatMoney(product.price, product.currency ?? "IRT")}</p>
-          {product.compareAtPrice && product.compareAtPrice > product.price ? (
+          <p className="text-sm text-ink">{formatMoney(product.priceToman, product.currency ?? "IRT")}</p>
+          {product.compareAtPriceToman && product.compareAtPriceToman > product.priceToman ? (
             <p className="mt-0.5 text-xs text-muted line-through">
-              {formatMoney(product.compareAtPrice, product.currency ?? "IRT")}
+              {formatMoney(product.compareAtPriceToman, product.currency ?? "IRT")}
             </p>
           ) : null}
         </div>

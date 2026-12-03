@@ -10,6 +10,7 @@ import { saveImageUpload, countAssetUsage } from "@/lib/media";
 import { getThemeRecord, saveSiteSettings, type SiteSettings } from "@/lib/settings";
 import { backTo, getString, parseThemeForm } from "@/lib/admin-utils";
 import { normaliseTheme } from "@/lib/theme";
+import { audit } from "@/lib/audit";
 import type { ActionState } from "@/lib/action-types";
 
 function revalidateSite() {
@@ -228,11 +229,19 @@ export async function saveThemeDraft(formData: FormData) {
 }
 
 export async function publishTheme() {
-  await guard();
+  const user = await guard();
   const record = await getThemeRecord();
   await db.siteTheme.update({
     where: { id: "site" },
     data: { published: JSON.stringify(record.draft), publishedAt: new Date() },
+  });
+  await audit({
+    actor: user,
+    action: "CONTENT_PUBLISH",
+    entityType: "SiteTheme",
+    entityId: "site",
+    summary: "انتشار ظاهر سایت",
+    after: { publishedAt: new Date().toISOString() },
   });
   revalidateSite();
   backTo("/admin/appearance", { saved: "ظاهر سایت منتشر شد" });
@@ -314,7 +323,7 @@ export async function deleteCmsPage(formData: FormData) {
 /* --------------------------------- Settings -------------------------------- */
 
 export async function saveGeneralSettings(formData: FormData) {
-  await guard();
+  const user = await guard();
   const bool = (key: string) => formData.get(key) === "on";
   const num = (key: string, fallback: number) => {
     const parsed = Number(formData.get(key));
@@ -330,8 +339,8 @@ export async function saveGeneralSettings(formData: FormData) {
     instagram: getString(formData, "instagram"),
     announcement: getString(formData, "announcement"),
     announcementEnabled: bool("announcementEnabled"),
-    freeShippingThreshold: num("freeShippingThreshold", 2500000) * 100,
-    shippingFlatRate: num("shippingFlatRate", 120000) * 100,
+    freeShippingThresholdToman: num("freeShippingThresholdToman", 2500000),
+    shippingFlatRateToman: num("shippingFlatRateToman", 120000),
     currency: getString(formData, "currency") || "IRT",
     seoTitle: getString(formData, "seoTitle"),
     seoDescription: getString(formData, "seoDescription"),
@@ -341,6 +350,19 @@ export async function saveGeneralSettings(formData: FormData) {
   };
 
   await saveSiteSettings(settings);
+  await audit({
+    actor: user,
+    action: "SETTINGS_CHANGE",
+    entityType: "SiteSettings",
+    entityId: "__settings",
+    summary: "ذخیرهٔ تنظیمات عمومی",
+    after: {
+      brandName: settings.brandName,
+      contactEmail: settings.contactEmail,
+      freeShippingThresholdToman: settings.freeShippingThresholdToman,
+      shippingFlatRateToman: settings.shippingFlatRateToman,
+    },
+  });
   revalidateSite();
   backTo("/admin/settings", { saved: "تنظیمات ذخیره شد" });
 }
@@ -362,8 +384,16 @@ export async function createTeamMember(formData: FormData) {
   const existing = await db.user.findUnique({ where: { email } });
   if (existing) backTo("/admin/users", { error: "حسابی با این ایمیل از قبل وجود دارد" });
 
-  await db.user.create({
+  const created = await db.user.create({
     data: { name, email, passwordHash: await hashPassword(password), role },
+  });
+  await audit({
+    actor: current,
+    action: "USER_ACCESS",
+    entityType: "User",
+    entityId: created.id,
+    summary: `ایجاد عضو تیم ${name} با نقش ${role}`,
+    after: { email, role },
   });
   revalidatePath("/admin/users");
   backTo("/admin/users", { saved: `${name} اضافه شد` });
@@ -390,6 +420,17 @@ export async function updateUserAccess(formData: FormData) {
   } else if (action === "make-customer") {
     await db.user.update({ where: { id }, data: { role: "CUSTOMER" } });
   }
+
+  const after = await db.user.findUnique({ where: { id }, select: { role: true, isActive: true } });
+  await audit({
+    actor: current,
+    action: "USER_ACCESS",
+    entityType: "User",
+    entityId: id,
+    summary: `تغییر دسترسی ${user.email} (${action})`,
+    before: { role: user.role, isActive: user.isActive },
+    after,
+  });
 
   revalidatePath("/admin/users");
   backTo("/admin/users", { saved: "دسترسی به‌روزرسانی شد" });

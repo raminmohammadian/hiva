@@ -18,17 +18,17 @@ type Variant = {
 
 export function ProductPurchase({
   variants,
-  price,
+  priceToman,
   currency,
   productName,
-  wholesalePrice,
+  wholesalePriceToman,
   moq,
 }: {
   variants: Variant[];
-  price: number;
+  priceToman: number;
   currency: string;
   productName: string;
-  wholesalePrice: number | null;
+  wholesalePriceToman: number | null;
   moq: number | null;
 }) {
   const colors = useMemo(() => {
@@ -56,7 +56,7 @@ export function ProductPurchase({
   return (
     <div className="mt-7">
       <div className="flex flex-wrap items-baseline gap-3">
-        <p className="text-lg">{formatMoney(price, currency)}</p>
+        <p className="text-lg">{formatMoney(priceToman, currency)}</p>
         <span className="text-[0.74rem] text-muted">مالیات هنگام ثبت سفارش محاسبه می‌شود</span>
       </div>
 
@@ -153,10 +153,10 @@ export function ProductPurchase({
         </div>
       ) : null}
 
-      {wholesalePrice && moq ? (
+      {wholesalePriceToman && moq ? (
         <div className="mt-6 border-t border-line pt-5">
           <p className="text-sm leading-7">
-            عمده‌فروشی از <span className="font-medium">{formatMoney(wholesalePrice, currency)}</span> · حداقل{" "}
+            عمده‌فروشی از <span className="font-medium">{formatMoney(wholesalePriceToman, currency)}</span> · حداقل{" "}
             {toFaDigits(moq)} عدد
           </p>
           <Link href="/wholesale" className="link-underline mt-3 inline-flex text-ink">

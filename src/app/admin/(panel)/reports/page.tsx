@@ -12,40 +12,40 @@ const statusLabels: Record<string, string> = {
 
 export default async function AdminReportsPage() {
   const [orders, topProducts, inquiries, variants] = await Promise.all([
-    db.order.findMany({ select: { total: true, status: true, createdAt: true } }),
+    db.order.findMany({ select: { totalToman: true, status: true, createdAt: true } }),
     db.orderItem.groupBy({
       by: ["name"],
-      _sum: { quantity: true, lineTotal: true },
-      orderBy: { _sum: { lineTotal: "desc" } },
+      _sum: { quantity: true, lineTotalToman: true },
+      orderBy: { _sum: { lineTotalToman: "desc" } },
       take: 6,
     }),
     db.inquiry.groupBy({ by: ["type", "status"], _count: true }),
     db.productVariant.findMany({
       where: { isActive: true },
-      include: { product: { select: { name: true, price: true } } },
+      include: { product: { select: { name: true, priceToman: true } } },
     }),
   ]);
 
   const active = orders.filter((order) => order.status !== "CANCELLED");
-  const revenue = active.reduce((sum, order) => sum + order.total, 0);
+  const revenue = active.reduce((sum, order) => sum + order.totalToman, 0);
   const average = active.length > 0 ? Math.round(revenue / active.length) : 0;
 
-  const months: { label: string; total: number }[] = [];
+  const months: { label: string; totalToman: number }[] = [];
   for (let index = 5; index >= 0; index -= 1) {
     const date = new Date();
     date.setMonth(date.getMonth() - index, 1);
     const label = new Intl.DateTimeFormat("fa-IR", { month: "long" }).format(date);
-    const total = active
+    const totalToman = active
       .filter(
         (order) =>
           order.createdAt.getMonth() === date.getMonth() && order.createdAt.getFullYear() === date.getFullYear(),
       )
-      .reduce((sum, order) => sum + order.total, 0);
-    months.push({ label, total });
+      .reduce((sum, order) => sum + order.totalToman, 0);
+    months.push({ label, totalToman });
   }
-  const maxMonth = Math.max(...months.map((month) => month.total), 1);
+  const maxMonth = Math.max(...months.map((month) => month.totalToman), 1);
 
-  const inventoryValue = variants.reduce((sum, variant) => sum + variant.stock * variant.product.price, 0);
+  const inventoryValue = variants.reduce((sum, variant) => sum + variant.stock * variant.product.priceToman, 0);
   const units = variants.reduce((sum, variant) => sum + variant.stock, 0);
 
   const pipeline = ["NEW", "REVIEWING", "QUOTED", "WON", "CLOSED"].map((status) => ({
@@ -78,12 +78,12 @@ export default async function AdminReportsPage() {
           <div className="flex h-44 items-end gap-3">
             {months.map((month) => (
               <div key={month.label} className="flex flex-1 flex-col items-center gap-2">
-                <span className="text-[0.62rem] text-[#7b7c76]">{month.total ? formatMoney(month.total) : "—"}</span>
+                <span className="text-[0.62rem] text-[#7b7c76]">{month.totalToman ? formatMoney(month.totalToman) : "—"}</span>
                 <div className="flex w-full flex-1 items-end">
                   <div
                     className="w-full bg-[#3d4438]"
-                    style={{ height: `${Math.max(2, Math.round((month.total / maxMonth) * 100))}%` }}
-                    title={`${month.label}: ${formatMoney(month.total)}`}
+                    style={{ height: `${Math.max(2, Math.round((month.totalToman / maxMonth) * 100))}%` }}
+                    title={`${month.label}: ${formatMoney(month.totalToman)}`}
                   />
                 </div>
                 <span className="text-[0.64rem] text-[#8a8b84]">{month.label}</span>
@@ -103,7 +103,7 @@ export default async function AdminReportsPage() {
                     <p className="text-[0.8rem]">{product.name}</p>
                     <p className="text-[0.68rem] text-[#8a8b84]">{product._sum.quantity ?? 0} عدد</p>
                   </div>
-                  <span className="text-[0.8rem]">{formatMoney(product._sum.lineTotal ?? 0)}</span>
+                  <span className="text-[0.8rem]">{formatMoney(product._sum.lineTotalToman ?? 0)}</span>
                 </li>
               ))}
             </ul>

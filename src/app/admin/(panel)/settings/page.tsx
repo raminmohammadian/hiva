@@ -17,6 +17,14 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
       />
       <Flash saved={params.saved} error={params.error} />
 
+      <div className="admin-card border-s-2 border-s-[#b08a3e] p-3 text-[0.78rem] leading-7 text-[#6f726b]">
+        <p className="text-[#3f423d]">مقادیر نمونه</p>
+        <p className="mt-0.5">
+          نشانی، تلفن، ایمیل، شبکهٔ اجتماعی و وعده‌های ارسال فعلی، نمونه هستند و تأیید نشده‌اند. پیش از
+          انتشار عمومی آن‌ها را با اطلاعات واقعی کسب‌وکار جایگزین کنید.
+        </p>
+      </div>
+
       <form action={saveGeneralSettings} className="space-y-4">
         <Section title="برند" description="در سرصفحه، پابرگ و فراداده نمایش داده می‌شود.">
           <div className="grid gap-3 sm:grid-cols-2">
@@ -81,11 +89,11 @@ export default async function AdminSettingsPage({ searchParams }: { searchParams
             </div>
             <div>
               <label className="admin-label">آستانهٔ ارسال رایگان (تومان)</label>
-              <input name="freeShippingThreshold" type="number" min={0} defaultValue={Math.round(settings.freeShippingThreshold / 100)} className="admin-input" />
+              <input name="freeShippingThresholdToman" type="number" min={0} defaultValue={settings.freeShippingThresholdToman} className="admin-input" />
             </div>
             <div>
               <label className="admin-label">نرخ ثابت ارسال (تومان)</label>
-              <input name="shippingFlatRate" type="number" min={0} defaultValue={Math.round(settings.shippingFlatRate / 100)} className="admin-input" />
+              <input name="shippingFlatRateToman" type="number" min={0} defaultValue={settings.shippingFlatRateToman} className="admin-input" />
             </div>
             <div>
               <label className="admin-label">کد واحد پول</label>

@@ -10,6 +10,7 @@ const tone: Record<string, "neutral" | "success" | "warning" | "danger" | "info"
   SHIPPED: "success",
   COMPLETED: "success",
   CANCELLED: "danger",
+  RETURNED: "warning",
 };
 
 const statusLabels: Record<string, string> = {
@@ -19,6 +20,7 @@ const statusLabels: Record<string, string> = {
   SHIPPED: "ارسال شده",
   COMPLETED: "تکمیل شده",
   CANCELLED: "لغو شده",
+  RETURNED: "مرجوع شده",
 };
 
 type SearchParams = Promise<{ saved?: string; error?: string; status?: string }>;
@@ -32,7 +34,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
     orderBy: { createdAt: "desc" },
   });
 
-  const total = orders.reduce((sum, order) => sum + order.total, 0);
+  const total = orders.reduce((sum, order) => sum + order.totalToman, 0);
 
   return (
     <div className="space-y-5">
@@ -52,6 +54,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
           { value: "SHIPPED", label: "ارسال شده" },
           { value: "COMPLETED", label: "تکمیل شده" },
           { value: "CANCELLED", label: "لغو شده" },
+          { value: "RETURNED", label: "مرجوع شده" },
         ].map((option) => (
           <Link
             key={option.value}
@@ -99,7 +102,7 @@ export default async function AdminOrdersPage({ searchParams }: { searchParams: 
                 <td>
                   <Badge tone={tone[order.status] ?? "neutral"}>{statusLabels[order.status] ?? order.status}</Badge>
                 </td>
-                <td className="text-end">{formatMoney(order.total, order.currency)}</td>
+                <td className="text-end">{formatMoney(order.totalToman, order.currency)}</td>
               </tr>
             ))}
           </tbody>

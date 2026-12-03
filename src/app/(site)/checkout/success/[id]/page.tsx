@@ -37,22 +37,22 @@ export default async function OrderSuccessPage({ params }: { params: Params }) {
                     {item.color} · {item.size} · {toFaDigits(item.quantity)} عدد
                   </p>
                 </div>
-                <p className="text-sm">{formatMoney(item.lineTotal, order.currency)}</p>
+                <p className="text-sm">{formatMoney(item.lineTotalToman, order.currency)}</p>
               </li>
             ))}
           </ul>
           <dl className="space-y-2 border-t border-line bg-surface px-5 py-4 text-sm">
             <div className="flex justify-between">
               <dt className="text-muted">جمع قطعات</dt>
-              <dd>{formatMoney(order.subtotal, order.currency)}</dd>
+              <dd>{formatMoney(order.subtotalToman, order.currency)}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">ارسال</dt>
-              <dd>{order.shipping === 0 ? "رایگان" : formatMoney(order.shipping, order.currency)}</dd>
+              <dd>{order.shippingToman === 0 ? "رایگان" : formatMoney(order.shippingToman, order.currency)}</dd>
             </div>
             <div className="flex justify-between border-t border-line pt-2 text-base">
               <dt>مبلغ کل</dt>
-              <dd>{formatMoney(order.total, order.currency)}</dd>
+              <dd>{formatMoney(order.totalToman, order.currency)}</dd>
             </div>
           </dl>
         </div>

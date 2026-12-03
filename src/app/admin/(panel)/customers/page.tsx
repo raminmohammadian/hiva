@@ -8,7 +8,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
   const params = await searchParams;
   const customers = await db.user.findMany({
     where: { role: "CUSTOMER" },
-    include: { orders: { select: { total: true, status: true } } },
+    include: { orders: { select: { totalToman: true, status: true } } },
     orderBy: { createdAt: "desc" },
   });
 
@@ -36,7 +36,7 @@ export default async function AdminCustomersPage({ searchParams }: { searchParam
             {customers.map((customer) => {
               const value = customer.orders
                 .filter((order) => order.status !== "CANCELLED")
-                .reduce((sum, order) => sum + order.total, 0);
+                .reduce((sum, order) => sum + order.totalToman, 0);
               return (
                 <tr key={customer.id}>
                   <td>

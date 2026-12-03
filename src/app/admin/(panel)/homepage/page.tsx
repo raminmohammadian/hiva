@@ -35,6 +35,14 @@ export default async function AdminHomepagePage({ searchParams }: { searchParams
       />
       <Flash saved={params.saved} error={params.error} />
 
+      <div className="admin-card border-s-2 border-s-[#b08a3e] p-3 text-[0.78rem] leading-7 text-[#6f726b]">
+        <p className="text-[#3f423d]">محتوای نمونه</p>
+        <p className="mt-0.5">
+          ظرفیت تولید، حداقل سفارش، شرایط ارسال و اصلاح، و جزئیات پارچه در داده‌های اولیه نمونه هستند؛
+          پیش از استفادهٔ عمومی آن‌ها را با اطلاعات واقعی آتلیه جایگزین کنید.
+        </p>
+      </div>
+
       <div className="admin-card">
         <div className="border-b border-[#eee9df] px-4 py-3">
           <p className="text-[0.85rem]">ترتیب بخش‌ها</p>

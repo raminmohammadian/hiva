@@ -15,12 +15,16 @@ const statusLabels: Record<string, string> = {
   SHIPPED: "ارسال شده",
   COMPLETED: "تکمیل شده",
   CANCELLED: "لغو شده",
+  RETURNED: "مرجوع شده",
 };
 
 const paymentLabels: Record<string, string> = {
   UNPAID: "پرداخت‌نشده",
+  PENDING: "در انتظار پرداخت",
   PAID: "پرداخت‌شده",
+  FAILED: "ناموفق",
   REFUNDED: "بازگشت وجه",
+  PARTIALLY_REFUNDED: "بازگشت بخشی از وجه",
 };
 
 const channelLabels: Record<string, string> = {
@@ -82,8 +86,8 @@ export default async function AdminOrderDetailPage({ params, searchParams }: { p
                         {item.sku ? <span className="block font-mono text-[0.66rem] text-[#9a9b94]" dir="ltr">{item.sku}</span> : null}
                       </td>
                       <td>{item.quantity}</td>
-                      <td className="text-end">{formatMoney(item.unitPrice, order.currency)}</td>
-                      <td className="text-end">{formatMoney(item.lineTotal, order.currency)}</td>
+                      <td className="text-end">{formatMoney(item.unitPriceToman, order.currency)}</td>
+                      <td className="text-end">{formatMoney(item.lineTotalToman, order.currency)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -92,15 +96,15 @@ export default async function AdminOrderDetailPage({ params, searchParams }: { p
             <dl className="mt-4 space-y-1.5 border-t border-[#eee9df] pt-3 text-[0.82rem]">
               <div className="flex justify-between">
                 <dt className="text-[#8a8b84]">جمع قطعات</dt>
-                <dd>{formatMoney(order.subtotal, order.currency)}</dd>
+                <dd>{formatMoney(order.subtotalToman, order.currency)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-[#8a8b84]">ارسال</dt>
-                <dd>{order.shipping === 0 ? "رایگان" : formatMoney(order.shipping, order.currency)}</dd>
+                <dd>{order.shippingToman === 0 ? "رایگان" : formatMoney(order.shippingToman, order.currency)}</dd>
               </div>
               <div className="flex justify-between border-t border-[#eee9df] pt-1.5 text-[0.92rem]">
                 <dt>مبلغ کل</dt>
-                <dd>{formatMoney(order.total, order.currency)}</dd>
+                <dd>{formatMoney(order.totalToman, order.currency)}</dd>
               </div>
             </dl>
           </Section>
@@ -150,13 +154,14 @@ export default async function AdminOrderDetailPage({ params, searchParams }: { p
                 <option value="SHIPPED">ارسال شده</option>
                 <option value="COMPLETED">تکمیل شده</option>
                 <option value="CANCELLED">لغو شده</option>
+                <option value="RETURNED">مرجوع شده</option>
               </select>
               <button type="submit" className="admin-btn admin-btn-primary w-full">
                 به‌روزرسانی وضعیت
               </button>
             </form>
             <p className="mt-2 text-[0.72rem] leading-7 text-[#9a9b94]">
-              لغو سفارش در این نسخهٔ پایه، موجودی را به‌صورت خودکار برنمی‌گرداند.
+              با لغو یا مرجوعی، موجودی فقط یک‌بار و به‌صورت خودکار به انبار برمی‌گردد؛ تغییر وضعیت‌های تکراری موجودی را دوباره اضافه نمی‌کند.
             </p>
           </Section>
 
@@ -171,8 +176,11 @@ export default async function AdminOrderDetailPage({ params, searchParams }: { p
               <label className="admin-label">وضعیت پرداخت</label>
               <select name="paymentStatus" defaultValue={order.paymentStatus} className="admin-input">
                 <option value="UNPAID">پرداخت‌نشده</option>
+                <option value="PENDING">در انتظار پرداخت</option>
                 <option value="PAID">پرداخت‌شده</option>
+                <option value="FAILED">ناموفق</option>
                 <option value="REFUNDED">بازگشت وجه</option>
+                <option value="PARTIALLY_REFUNDED">بازگشت بخشی از وجه</option>
               </select>
               <button type="submit" className="admin-btn admin-btn-ghost w-full">
                 به‌روزرسانی پرداخت

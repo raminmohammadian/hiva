@@ -3,6 +3,8 @@ node_modules
 out
 .env
 .env.local
+.env.test
+.env.*.local
 *.log
 prisma/dev.db
 prisma/dev.db-journal

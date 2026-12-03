@@ -1,6 +1,7 @@
 import "server-only";
 import { redirect } from "next/navigation";
 import { normaliseTheme, type SiteThemeConfig } from "@/lib/theme";
+import { parseToman } from "@/lib/money";
 
 export function backTo(path: string, params?: Record<string, string | undefined>): never {
   const query = new URLSearchParams();
@@ -63,18 +64,20 @@ export function parseThemeForm(formData: FormData): SiteThemeConfig {
   });
 }
 
-export function dollarsToCents(value: FormDataEntryValue | null): number | null {
+/**
+ * Parses a price form field that is entered in integer toman. Persian/Arabic
+ * digits and thousands separators are accepted; fractions are rejected
+ * because the canonical money unit is the integer toman.
+ */
+export function parseTomanInput(value: FormDataEntryValue | null): number | null {
   if (value === null) return null;
-  const raw = String(value).trim();
-  if (!raw) return null;
-  const parsed = Number(raw.replace(/[$,\s]/g, ""));
-  if (!Number.isFinite(parsed) || parsed < 0) return null;
-  return Math.round(parsed * 100);
+  return parseToman(String(value));
 }
 
-export function centsToInput(cents: number | null | undefined) {
-  if (cents === null || cents === undefined) return "";
-  return (cents / 100).toFixed(2).replace(/\.00$/, "");
+/** Renders an integer toman value for a form input (no separators, no decimals). */
+export function tomanToInput(toman: number | null | undefined) {
+  if (toman === null || toman === undefined) return "";
+  return String(Math.round(toman));
 }
 
 export function parseOptionalInt(value: FormDataEntryValue | null) {
@@ -94,7 +97,7 @@ export type VariantInput = {
   colorHex?: string | null;
   sku: string;
   stock: number;
-  priceDelta?: number;
+  priceDeltaToman?: number;
 };
 
 /** Parses the "Size | Colour | Hex | SKU | Stock | Delta" variant textarea. */
@@ -104,7 +107,7 @@ export function parseVariantLines(raw: string): VariantInput[] {
     .map((line) => line.trim())
     .filter(Boolean)
     .map((line, index) => {
-      const [size = "", color = "", colorHex = "", sku = "", stock = "0", priceDelta = "0"] = line
+      const [size = "", color = "", colorHex = "", sku = "", stock = "0", priceDeltaToman = "0"] = line
         .split("|")
         .map((part) => part.trim());
       return {
@@ -113,7 +116,7 @@ export function parseVariantLines(raw: string): VariantInput[] {
         colorHex: colorHex || null,
         sku: sku || `HV-${Date.now()}-${index}`,
         stock: Number(stock) || 0,
-        priceDelta: Number(priceDelta) || 0,
+        priceDeltaToman: Number(priceDeltaToman) || 0,
       };
     });
 }

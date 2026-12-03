@@ -14,20 +14,25 @@ export function formatNumber(value: number) {
 }
 
 /**
- * Money is stored in minor units (1 ریال/تومان = 100 units). The storefront
- * trades in Toman; other currencies fall back to a Latin-formatted amount.
+ * Money is stored as integer TOMAN everywhere (see prisma/schema.prisma).
+ * Toman values are never divided by 100 when displayed.
  */
-export function formatMoney(cents: number, currency = "IRT") {
+export function formatMoney(toman: number, currency = "IRT") {
+  const amount = Math.round(toman);
   if (currency === "IRT" || currency === "IRR") {
-    const amount = Math.round(cents / 100);
     return `${formatNumber(amount)} تومان`;
   }
   return new Intl.NumberFormat("en-US", {
     style: "currency",
     currency,
     minimumFractionDigits: 0,
-    maximumFractionDigits: cents % 100 === 0 ? 0 : 2,
-  }).format(cents / 100);
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+/** Validates an integer-toman amount (non-negative, no fractions). */
+export function isValidToman(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 export function formatDate(date: Date | string, locale: "fa-IR" | "en-GB" = "fa-IR") {

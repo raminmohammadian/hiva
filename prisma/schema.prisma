@@ -1,16 +1,18 @@
 // HIVA — data model
 // ---------------------------------------------------------------------------
-// Local development uses SQLite. The models below deliberately avoid
-// provider-specific features (no native enums, JSON stored as text) so the
-// datasource can be switched to PostgreSQL by changing `provider` below and
-// the DATABASE_URL, then running `npx prisma db push`.
+// PostgreSQL. All monetary values are stored as integer TOMAN (not rial, not
+// cents). One toman = 10 rial. Never store fractional money: field names carry
+// the `Toman` suffix so the unit is unambiguous at every call site.
+//
+// Order fulfilment status and payment status are independent columns; the
+// allowed transitions live in `src/lib/order-status.ts`.
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -50,18 +52,19 @@ model Asset {
   productImages ProductImage[]
 
   @@index([folder])
+  @@index([url])
 }
 
 model Category {
-  id          String    @id @default(cuid())
+  id          String   @id @default(cuid())
   name        String
-  slug        String    @unique
+  slug        String   @unique
   description String?
   imageUrl    String?
-  sortOrder   Int       @default(0)
-  isActive    Boolean   @default(true)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   products Product[]
 }
@@ -81,33 +84,33 @@ model Collection {
   products Product[]
 }
 
-/// Flexible product record. Prices are stored as integer minor units (cents).
+/// Flexible product record. Money is integer toman (`priceToman` etc.).
 /// `attributes` holds a JSON string so future categories (trousers, outerwear)
 /// can carry their own specifications without schema churn.
 model Product {
-  id             String   @id @default(cuid())
-  name           String
-  slug           String   @unique
-  subtitle       String?
-  description    String   @default("")
-  story          String?
-  categoryId     String
-  collectionId   String?
-  price          Int
-  compareAtPrice Int?
-  wholesalePrice Int?
-  moq            Int?
-  currency       String   @default("USD")
-  material       String?
-  care           String?
-  origin         String?
-  status         String   @default("DRAFT") // DRAFT | ACTIVE | ARCHIVED
-  isFeatured     Boolean  @default(false)
-  attributes     String   @default("{}")
-  seoTitle       String?
-  seoDescription String?
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  id                  String   @id @default(cuid())
+  name                String
+  slug                String   @unique
+  subtitle            String?
+  description         String   @default("")
+  story               String?
+  categoryId          String
+  collectionId        String?
+  priceToman          Int
+  compareAtPriceToman Int?
+  wholesalePriceToman Int?
+  moq                 Int?
+  currency            String   @default("IRT")
+  material            String?
+  care                String?
+  origin              String?
+  status              String   @default("DRAFT") // DRAFT | ACTIVE | ARCHIVED
+  isFeatured          Boolean  @default(false)
+  attributes          String   @default("{}")
+  seoTitle            String?
+  seoDescription      String?
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   category   Category         @relation(fields: [categoryId], references: [id])
   collection Collection?      @relation(fields: [collectionId], references: [id])
@@ -121,12 +124,12 @@ model Product {
 }
 
 model ProductImage {
-  id        String  @id @default(cuid())
+  id        String @id @default(cuid())
   productId String
   assetId   String?
   url       String
-  alt       String  @default("")
-  sortOrder Int     @default(0)
+  alt       String @default("")
+  sortOrder Int    @default(0)
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
   asset   Asset?  @relation(fields: [assetId], references: [id], onDelete: SetNull)
@@ -135,18 +138,19 @@ model ProductImage {
 }
 
 model ProductVariant {
-  id        String  @id @default(cuid())
-  productId String
-  size      String
-  color     String
-  colorHex  String?
-  sku       String  @unique
-  stock     Int     @default(0)
-  priceDelta Int    @default(0)
-  isActive  Boolean @default(true)
+  id            String  @id @default(cuid())
+  productId     String
+  size          String
+  color         String
+  colorHex      String?
+  sku           String  @unique
+  stock         Int     @default(0)
+  priceDeltaToman Int   @default(0)
+  isActive      Boolean @default(true)
 
-  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product    Product            @relation(fields: [productId], references: [id], onDelete: Cascade)
   orderItems OrderItem[]
+  movements  InventoryMovement[]
 
   @@index([productId])
 }
@@ -228,25 +232,25 @@ model CmsPage {
 
 /// Wholesale, manufacturing and general contact submissions.
 model Inquiry {
-  id               String   @id @default(cuid())
-  reference        String   @unique
-  type             String   @default("MANUFACTURING") // MANUFACTURING | WHOLESALE | CONTACT
-  name             String
-  businessName     String?
-  email            String
-  phone            String?
-  country          String?
-  cooperationType  String?
-  productType      String?
-  quantity         String?
-  fabricOwnership  String?
-  message          String
-  notes            String?
-  attachmentUrl    String?
-  status           String   @default("NEW") // NEW | REVIEWING | QUOTED | WON | CLOSED
-  adminNote        String?
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id              String   @id @default(cuid())
+  reference       String   @unique
+  type            String   @default("MANUFACTURING") // MANUFACTURING | WHOLESALE | CONTACT
+  name            String
+  businessName    String?
+  email           String
+  phone           String?
+  country         String?
+  cooperationType String?
+  productType     String?
+  quantity        String?
+  fabricOwnership String?
+  message         String
+  notes           String?
+  attachmentUrl   String?
+  status          String   @default("NEW") // NEW | REVIEWING | QUOTED | WON | CLOSED
+  adminNote       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 
   @@index([type])
   @@index([status])
@@ -267,39 +271,87 @@ model Order {
   postalCode    String?
   country       String
   notes         String?
-  subtotal      Int
-  shipping      Int      @default(0)
-  total         Int
-  currency      String   @default("USD")
-  status        String   @default("PENDING") // PENDING | CONFIRMED | IN_PRODUCTION | SHIPPED | COMPLETED | CANCELLED
-  paymentStatus String   @default("UNPAID") // UNPAID | PAID | REFUNDED
+  subtotalToman Int
+  shippingToman Int      @default(0)
+  totalToman    Int
+  currency      String   @default("IRT")
+  status        String   @default("PENDING") // PENDING | CONFIRMED | IN_PRODUCTION | SHIPPED | COMPLETED | CANCELLED | RETURNED
+  paymentStatus String   @default("UNPAID") // UNPAID | PENDING | PAID | FAILED | REFUNDED | PARTIALLY_REFUNDED
   channel       String   @default("RETAIL") // RETAIL | WHOLESALE
+  /// Set the first time an order cancellation/return restores stock. Makes
+  /// restoration idempotent: a second status change can never add stock again.
+  stockRestoredAt DateTime?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
-  items OrderItem[]
+  user      User?             @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items     OrderItem[]
+  movements InventoryMovement[]
 
   @@index([status])
+  @@index([paymentStatus])
   @@index([userId])
 }
 
 model OrderItem {
-  id        String  @id @default(cuid())
-  orderId   String
-  productId String?
-  variantId String?
-  name      String
-  size      String?
-  color     String?
-  sku       String?
-  unitPrice Int
-  quantity  Int
-  lineTotal Int
+  id             String  @id @default(cuid())
+  orderId        String
+  productId      String?
+  variantId      String?
+  name           String
+  size           String?
+  color          String?
+  sku            String?
+  unitPriceToman Int
+  quantity       Int
+  lineTotalToman Int
 
   order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
   product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
   variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
 
   @@index([orderId])
+}
+
+/// Append-only inventory ledger. Every stock change writes one row in the same
+/// transaction as the stock update; `stock` can always be reconciled against
+/// the sum of this history.
+model InventoryMovement {
+  id          String   @id @default(cuid())
+  variantId   String
+  type        String // INITIAL_STOCK | PURCHASE_RECEIPT | MANUAL_INCREASE | MANUAL_DECREASE | ORDER_DEDUCTION | ORDER_RESTORATION | CUSTOMER_RETURN | DAMAGED_GOODS | INVENTORY_CORRECTION
+  /// Signed change applied to stock (+ in, - out).
+  quantity    Int
+  stockBefore Int
+  stockAfter  Int
+  reason      String?
+  orderId     String?
+  actorId     String?
+  actorLabel  String   @default("system")
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  order   Order?         @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@index([variantId, createdAt])
+  @@index([orderId])
+  @@index([type])
+}
+
+/// Administrative audit trail. Never contains passwords, tokens or secrets.
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String?
+  actorEmail String?
+  action     String // PRICE_CHANGE | STOCK_ADJUSTMENT | ORDER_STATUS | PAYMENT_STATUS | USER_ACCESS | CONTENT_PUBLISH | SETTINGS_CHANGE ...
+  entityType String
+  entityId   String?
+  summary    String
+  before     String?
+  after      String?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
 }

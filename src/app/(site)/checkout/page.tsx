@@ -45,22 +45,22 @@ export default async function CheckoutPage() {
                       {item.color} · {item.size} · {toFaDigits(item.quantity)} عدد
                     </p>
                   </div>
-                  <p className="text-sm">{formatMoney(item.lineTotal, cart.currency)}</p>
+                  <p className="text-sm">{formatMoney(item.lineTotalToman, cart.currency)}</p>
                 </li>
               ))}
             </ul>
             <dl className="mt-6 space-y-2 border-t border-line pt-4 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted">جمع قطعات</dt>
-                <dd>{formatMoney(cart.subtotal, cart.currency)}</dd>
+                <dd>{formatMoney(cart.subtotalToman, cart.currency)}</dd>
               </div>
               <div className="flex justify-between">
                 <dt className="text-muted">ارسال</dt>
-                <dd>{cart.shipping === 0 ? "رایگان" : formatMoney(cart.shipping, cart.currency)}</dd>
+                <dd>{cart.shippingToman === 0 ? "رایگان" : formatMoney(cart.shippingToman, cart.currency)}</dd>
               </div>
               <div className="flex justify-between border-t border-line pt-3 text-base">
                 <dt>مبلغ کل</dt>
-                <dd>{formatMoney(cart.total, cart.currency)}</dd>
+                <dd>{formatMoney(cart.totalToman, cart.currency)}</dd>
               </div>
             </dl>
             <Link href="/cart" className="link-underline mt-6 inline-flex text-ink">

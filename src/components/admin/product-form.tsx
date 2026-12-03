@@ -3,7 +3,7 @@ import { saveProduct } from "@/server/actions/admin-commerce";
 import { GalleryField } from "@/components/admin/gallery-field";
 import { MediaField, type PickerAsset } from "@/components/admin/media-field";
 import { Section } from "@/components/admin/ui";
-import { centsToInput } from "@/lib/admin-utils";
+import { tomanToInput } from "@/lib/admin-utils";
 
 type ProductRecord = {
   id: string;
@@ -14,9 +14,9 @@ type ProductRecord = {
   story: string | null;
   categoryId: string;
   collectionId: string | null;
-  price: number;
-  compareAtPrice: number | null;
-  wholesalePrice: number | null;
+  priceToman: number;
+  compareAtPriceToman: number | null;
+  wholesalePriceToman: number | null;
   moq: number | null;
   material: string | null;
   care: string | null;
@@ -26,7 +26,7 @@ type ProductRecord = {
   seoTitle: string | null;
   seoDescription: string | null;
   images: { url: string }[];
-  variants: { size: string; color: string; colorHex: string | null; sku: string; stock: number; priceDelta: number }[];
+  variants: { size: string; color: string; colorHex: string | null; sku: string; stock: number; priceDeltaToman: number }[];
 };
 
 export function ProductForm({
@@ -42,7 +42,7 @@ export function ProductForm({
 }) {
   const variantLines = product
     ? product.variants
-        .map((variant) => `${variant.size}|${variant.color}|${variant.colorHex ?? ""}|${variant.sku}|${variant.stock}|${variant.priceDelta}`)
+        .map((variant) => `${variant.size}|${variant.color}|${variant.colorHex ?? ""}|${variant.sku}|${variant.stock}|${variant.priceDeltaToman}`)
         .join("\n")
     : "S|شیری|#EDE7DB|HV-SKU-S|6|0\nM|شیری|#EDE7DB|HV-SKU-M|10|0\nL|شیری|#EDE7DB|HV-SKU-L|8|0";
 
@@ -145,15 +145,15 @@ export function ProductForm({
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label className="admin-label">قیمت خرده (تومان)</label>
-                <input name="price" defaultValue={centsToInput(product?.price ?? 0)} className="admin-input" required />
+                <input name="price" defaultValue={tomanToInput(product?.priceToman ?? 0)} className="admin-input" required />
               </div>
               <div>
                 <label className="admin-label">قیمت پیش از تخفیف (تومان)</label>
-                <input name="compareAtPrice" defaultValue={centsToInput(product?.compareAtPrice)} className="admin-input" />
+                <input name="compareAtPriceToman" defaultValue={tomanToInput(product?.compareAtPriceToman)} className="admin-input" />
               </div>
               <div>
                 <label className="admin-label">قیمت عمده (تومان)</label>
-                <input name="wholesalePrice" defaultValue={centsToInput(product?.wholesalePrice)} className="admin-input" />
+                <input name="wholesalePriceToman" defaultValue={tomanToInput(product?.wholesalePriceToman)} className="admin-input" />
               </div>
               <div>
                 <label className="admin-label">حداقل سفارش عمده</label>

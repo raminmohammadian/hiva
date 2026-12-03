@@ -73,10 +73,10 @@ export default async function ProductPage({ params }: { params: Params }) {
 
           <ProductPurchase
             variants={product.variants}
-            price={product.price}
+            priceToman={product.priceToman}
             currency={product.currency}
             productName={product.name}
-            wholesalePrice={product.wholesalePrice}
+            wholesalePriceToman={product.wholesalePriceToman}
             moq={product.moq}
           />
 
@@ -165,7 +165,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       </section>
 
       <p className="container-hiva py-6 text-[0.76rem] text-muted">
-        {formatMoney(product.price, product.currency)} · {product.origin ?? "ساخته‌شده در آتلیهٔ هیوا"}
+        {formatMoney(product.priceToman, product.currency)} · {product.origin ?? "ساخته‌شده در آتلیهٔ هیوا"}
       </p>
     </>
   );

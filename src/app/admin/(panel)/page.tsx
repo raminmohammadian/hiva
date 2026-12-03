@@ -20,6 +20,7 @@ const orderTone: Record<string, "neutral" | "success" | "warning" | "danger" | "
   SHIPPED: "success",
   COMPLETED: "success",
   CANCELLED: "danger",
+  RETURNED: "warning",
 };
 
 const orderStatusLabels: Record<string, string> = {
@@ -29,6 +30,7 @@ const orderStatusLabels: Record<string, string> = {
   SHIPPED: "ارسال شده",
   COMPLETED: "تکمیل شده",
   CANCELLED: "لغو شده",
+  RETURNED: "مرجوع شده",
 };
 
 export default async function AdminDashboard() {
@@ -146,7 +148,7 @@ export default async function AdminDashboard() {
                           {orderStatusLabels[order.status] ?? order.status}
                         </Badge>
                       </td>
-                      <td className="text-end">{formatMoney(order.total, order.currency)}</td>
+                      <td className="text-end">{formatMoney(order.totalToman, order.currency)}</td>
                     </tr>
                   ))}
                 </tbody>

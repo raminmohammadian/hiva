@@ -76,8 +76,8 @@ export type SiteSettings = {
   instagram: string;
   announcement: string;
   announcementEnabled: boolean;
-  freeShippingThreshold: number;
-  shippingFlatRate: number;
+  freeShippingThresholdToman: number;
+  shippingFlatRateToman: number;
   currency: string;
   seoTitle: string;
   seoDescription: string;
@@ -95,8 +95,8 @@ export const defaultSettings: SiteSettings = {
   instagram: "https://instagram.com/hiva",
   announcement: "ارسال رایگان برای سفارش‌های بالای ۲٬۵۰۰٬۰۰۰ تومان",
   announcementEnabled: true,
-  freeShippingThreshold: 250000000,
-  shippingFlatRate: 12000000,
+  freeShippingThresholdToman: 2500000,
+  shippingFlatRateToman: 120000,
   currency: "IRT",
   seoTitle: "هیوا — پوشاک مردانه، ساخته‌شده در آتلیه",
   seoDescription:

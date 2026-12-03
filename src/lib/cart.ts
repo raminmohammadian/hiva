@@ -49,19 +49,19 @@ export type CartItem = {
   size: string;
   color: string;
   colorHex: string | null;
-  unitPrice: number;
+  unitPriceToman: number;
   quantity: number;
   stock: number;
-  lineTotal: number;
+  lineTotalToman: number;
 };
 
 export type CartSummary = {
   items: CartItem[];
   count: number;
-  subtotal: number;
-  shipping: number;
-  total: number;
-  freeShippingThreshold: number;
+  subtotalToman: number;
+  shippingToman: number;
+  totalToman: number;
+  freeShippingThresholdToman: number;
   currency: string;
 };
 
@@ -71,10 +71,10 @@ export const getCart = cache(async (): Promise<CartSummary> => {
     return {
       items: [],
       count: 0,
-      subtotal: 0,
-      shipping: 0,
-      total: 0,
-      freeShippingThreshold: settings.freeShippingThreshold,
+      subtotalToman: 0,
+      shippingToman: 0,
+      totalToman: 0,
+      freeShippingThresholdToman: settings.freeShippingThresholdToman,
       currency: settings.currency,
     };
   }
@@ -94,7 +94,7 @@ export const getCart = cache(async (): Promise<CartSummary> => {
     if (!variant || variant.product.status !== "ACTIVE") continue;
     const quantity = Math.min(line.quantity, Math.max(0, variant.stock));
     if (quantity <= 0) continue;
-    const unitPrice = variant.product.price + variant.priceDelta;
+    const unitPriceToman = variant.product.priceToman + variant.priceDeltaToman;
     items.push({
       variantId: variant.id,
       productId: variant.productId,
@@ -105,24 +105,24 @@ export const getCart = cache(async (): Promise<CartSummary> => {
       size: variant.size,
       color: variant.color,
       colorHex: variant.colorHex,
-      unitPrice,
+      unitPriceToman,
       quantity,
       stock: variant.stock,
-      lineTotal: unitPrice * quantity,
+      lineTotalToman: unitPriceToman * quantity,
     });
   }
 
-  const subtotal = items.reduce((sum, item) => sum + item.lineTotal, 0);
-  const shipping =
-    items.length === 0 || subtotal >= settings.freeShippingThreshold ? 0 : settings.shippingFlatRate;
+  const subtotalToman = items.reduce((sum, item) => sum + item.lineTotalToman, 0);
+  const shippingToman =
+    items.length === 0 || subtotalToman >= settings.freeShippingThresholdToman ? 0 : settings.shippingFlatRateToman;
 
   return {
     items,
     count: items.reduce((sum, item) => sum + item.quantity, 0),
-    subtotal,
-    shipping,
-    total: subtotal + shipping,
-    freeShippingThreshold: settings.freeShippingThreshold,
+    subtotalToman,
+    shippingToman,
+    totalToman: subtotalToman + shippingToman,
+    freeShippingThresholdToman: settings.freeShippingThresholdToman,
     currency: settings.currency,
   };
 });

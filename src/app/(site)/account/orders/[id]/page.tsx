@@ -14,12 +14,16 @@ const statusLabels: Record<string, string> = {
   SHIPPED: "ارسال شده",
   COMPLETED: "تکمیل شده",
   CANCELLED: "لغو شده",
+  RETURNED: "مرجوع شده",
 };
 
 const paymentLabels: Record<string, string> = {
   UNPAID: "پرداخت‌نشده",
+  PENDING: "در انتظار پرداخت",
   PAID: "پرداخت‌شده",
+  FAILED: "ناموفق",
   REFUNDED: "بازگشت وجه",
+  PARTIALLY_REFUNDED: "بازگشت بخشی از وجه",
 };
 
 type Params = Promise<{ id: string }>;
@@ -61,7 +65,7 @@ export default async function AccountOrderPage({ params }: { params: Params }) {
                   {item.color} · سایز {item.size} · {toFaDigits(item.quantity)} عدد
                 </p>
               </div>
-              <p className="text-sm">{formatMoney(item.lineTotal, order.currency)}</p>
+              <p className="text-sm">{formatMoney(item.lineTotalToman, order.currency)}</p>
             </li>
           ))}
         </ul>
@@ -69,15 +73,15 @@ export default async function AccountOrderPage({ params }: { params: Params }) {
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between">
               <dt className="text-muted">جمع قطعات</dt>
-              <dd>{formatMoney(order.subtotal, order.currency)}</dd>
+              <dd>{formatMoney(order.subtotalToman, order.currency)}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">ارسال</dt>
-              <dd>{order.shipping === 0 ? "رایگان" : formatMoney(order.shipping, order.currency)}</dd>
+              <dd>{order.shippingToman === 0 ? "رایگان" : formatMoney(order.shippingToman, order.currency)}</dd>
             </div>
             <div className="flex justify-between border-t border-line pt-2 text-base">
               <dt>مبلغ کل</dt>
-              <dd>{formatMoney(order.total, order.currency)}</dd>
+              <dd>{formatMoney(order.totalToman, order.currency)}</dd>
             </div>
           </dl>
           <div className="mt-5 border-t border-line pt-4 text-[0.82rem] leading-7 text-muted">

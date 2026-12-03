@@ -16,6 +16,7 @@ const statusLabels: Record<string, string> = {
   SHIPPED: "ارسال شده",
   COMPLETED: "تکمیل شده",
   CANCELLED: "لغو شده",
+  RETURNED: "مرجوع شده",
 };
 
 const statusTone: Record<string, string> = {
@@ -25,6 +26,7 @@ const statusTone: Record<string, string> = {
   SHIPPED: "bg-ink text-ivory",
   COMPLETED: "bg-ink/10 text-ink",
   CANCELLED: "bg-[#99372a]/10 text-[#7a2b20]",
+  RETURNED: "bg-taupe/30 text-ink",
 };
 
 export default async function AccountPage() {
@@ -113,7 +115,7 @@ export default async function AccountPage() {
                     {order.items.map((item) => `${item.name} (${item.size})`).join("، ")}
                   </p>
                   <div className="mt-3 flex items-center justify-between">
-                    <span className="text-sm">{formatMoney(order.total, order.currency)}</span>
+                    <span className="text-sm">{formatMoney(order.totalToman, order.currency)}</span>
                     <Link href={`/account/orders/${order.id}`} className="link-underline text-ink">
                       مشاهدهٔ سفارش
                     </Link>

@@ -55,7 +55,7 @@ export function SignatureSection({
                     <h3 className="mt-2 text-[1.6rem] leading-snug">{lead.name}</h3>
                     <p className="mt-1 text-sm text-muted">{lead.subtitle}</p>
                   </div>
-                  <p className="text-sm">{formatMoney(lead.price, lead.currency ?? "IRT")}</p>
+                  <p className="text-sm">{formatMoney(lead.priceToman, lead.currency ?? "IRT")}</p>
                 </div>
               </Link>
             </Reveal>

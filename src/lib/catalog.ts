@@ -51,9 +51,9 @@ export async function getShopProducts(filters: ShopFilters) {
 
   const orderBy =
     filters.sort === "price-asc"
-      ? [{ price: "asc" as const }]
+      ? [{ priceToman: "asc" as const }]
       : filters.sort === "price-desc"
-        ? [{ price: "desc" as const }]
+        ? [{ priceToman: "desc" as const }]
         : filters.sort === "name"
           ? [{ name: "asc" as const }]
           : [{ isFeatured: "desc" as const }, { createdAt: "desc" as const }];
@@ -159,7 +159,7 @@ export async function getCollectionBySlug(slug: string) {
 export async function getAdminStats() {
   const [orders, revenue, customers, products, inquiries, manufacturing, lowStock] = await Promise.all([
     db.order.count(),
-    db.order.aggregate({ _sum: { total: true }, where: { status: { not: "CANCELLED" } } }),
+    db.order.aggregate({ _sum: { totalToman: true }, where: { status: { not: "CANCELLED" } } }),
     db.user.count({ where: { role: "CUSTOMER" } }),
     db.product.count(),
     db.inquiry.count({ where: { type: "WHOLESALE", status: { notIn: ["WON", "CLOSED"] } } }),
@@ -168,7 +168,7 @@ export async function getAdminStats() {
   ]);
   return {
     orders,
-    revenue: revenue._sum.total ?? 0,
+    revenue: revenue._sum.totalToman ?? 0,
     customers,
     products,
     wholesaleInquiries: inquiries,

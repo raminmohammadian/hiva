@@ -11,8 +11,8 @@ export const metadata: Metadata = { title: "سبد خرید" };
 
 export default async function CartPage() {
   const cart = await getCart();
-  const remaining = Math.max(0, cart.freeShippingThreshold - cart.subtotal);
-  const progress = Math.min(100, Math.round((cart.subtotal / cart.freeShippingThreshold) * 100));
+  const remaining = Math.max(0, cart.freeShippingThresholdToman - cart.subtotalToman);
+  const progress = Math.min(100, Math.round((cart.subtotalToman / cart.freeShippingThresholdToman) * 100));
 
   return (
     <>
@@ -48,12 +48,12 @@ export default async function CartPage() {
                           <Link href={`/product/${item.slug}`} className="text-lg leading-snug hover:underline underline-offset-4">
                             {item.name}
                           </Link>
-                          <p className="shrink-0 text-sm sm:hidden">{formatMoney(item.lineTotal, cart.currency)}</p>
+                          <p className="shrink-0 text-sm sm:hidden">{formatMoney(item.lineTotalToman, cart.currency)}</p>
                         </div>
                         <p className="mt-1 text-xs text-muted">
                           {item.color} · سایز {item.size}
                         </p>
-                        <p className="mt-1 text-xs text-muted">{formatMoney(item.unitPrice, cart.currency)} برای هر عدد</p>
+                        <p className="mt-1 text-xs text-muted">{formatMoney(item.unitPriceToman, cart.currency)} برای هر عدد</p>
                       </div>
 
                       <div className="mt-4 flex flex-wrap items-center gap-4">
@@ -93,7 +93,7 @@ export default async function CartPage() {
                       </div>
                     </div>
 
-                    <p className="hidden text-sm sm:block">{formatMoney(item.lineTotal, cart.currency)}</p>
+                    <p className="hidden text-sm sm:block">{formatMoney(item.lineTotalToman, cart.currency)}</p>
                   </div>
                 ))}
               </div>
@@ -107,15 +107,15 @@ export default async function CartPage() {
               <dl className="mt-5 space-y-3 text-sm">
                 <div className="flex justify-between">
                   <dt className="text-muted">جمع قطعات</dt>
-                  <dd>{formatMoney(cart.subtotal, cart.currency)}</dd>
+                  <dd>{formatMoney(cart.subtotalToman, cart.currency)}</dd>
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-muted">ارسال</dt>
-                  <dd>{cart.shipping === 0 ? "رایگان" : formatMoney(cart.shipping, cart.currency)}</dd>
+                  <dd>{cart.shippingToman === 0 ? "رایگان" : formatMoney(cart.shippingToman, cart.currency)}</dd>
                 </div>
                 <div className="flex justify-between border-t border-line pt-3 text-base">
                   <dt>مبلغ کل</dt>
-                  <dd>{formatMoney(cart.total, cart.currency)}</dd>
+                  <dd>{formatMoney(cart.totalToman, cart.currency)}</dd>
                 </div>
               </dl>
 

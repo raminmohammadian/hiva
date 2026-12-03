@@ -100,7 +100,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                     </div>
                   </td>
                   <td className="text-[0.78rem] text-[#6f726b]">{product.category.name}</td>
-                  <td className="hidden sm:table-cell">{formatMoney(product.price)}</td>
+                  <td className="hidden sm:table-cell">{formatMoney(product.priceToman)}</td>
                   <td className="hidden md:table-cell">
                     {stock > 0 ? stock : <span className="text-[#99372a]">۰</span>}
                   </td>
