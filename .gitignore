@@ -1,0 +1,14 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.log
+prisma/dev.db
+prisma/dev.db-journal
+public/media/uploads/*
+!public/media/uploads/.gitkeep
+.DS_Store
+next-env.d.ts
+tsconfig.tsbuildinfo
+.freebuff

@@ -1,0 +1,305 @@
+// HIVA — data model
+// ---------------------------------------------------------------------------
+// Local development uses SQLite. The models below deliberately avoid
+// provider-specific features (no native enums, JSON stored as text) so the
+// datasource can be switched to PostgreSQL by changing `provider` below and
+// the DATABASE_URL, then running `npx prisma db push`.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+/// Customers, staff and administrators all live here; `role` separates access.
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("CUSTOMER") // CUSTOMER | STAFF | ADMIN
+  phone        String?
+  company      String?
+  isActive     Boolean  @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  orders Order[]
+
+  @@index([role])
+}
+
+/// Central media library. Banners / sections / pages reference asset URLs.
+model Asset {
+  id           String   @id @default(cuid())
+  filename     String
+  originalName String
+  url          String
+  mimeType     String
+  size         Int
+  width        Int?
+  height       Int?
+  alt          String   @default("")
+  folder       String   @default("general")
+  createdAt    DateTime @default(now())
+
+  productImages ProductImage[]
+
+  @@index([folder])
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  imageUrl    String?
+  sortOrder   Int       @default(0)
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  products Product[]
+}
+
+model Collection {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?
+  imageUrl    String?
+  isFeatured  Boolean  @default(false)
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+}
+
+/// Flexible product record. Prices are stored as integer minor units (cents).
+/// `attributes` holds a JSON string so future categories (trousers, outerwear)
+/// can carry their own specifications without schema churn.
+model Product {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  subtitle       String?
+  description    String   @default("")
+  story          String?
+  categoryId     String
+  collectionId   String?
+  price          Int
+  compareAtPrice Int?
+  wholesalePrice Int?
+  moq            Int?
+  currency       String   @default("USD")
+  material       String?
+  care           String?
+  origin         String?
+  status         String   @default("DRAFT") // DRAFT | ACTIVE | ARCHIVED
+  isFeatured     Boolean  @default(false)
+  attributes     String   @default("{}")
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  category   Category         @relation(fields: [categoryId], references: [id])
+  collection Collection?      @relation(fields: [collectionId], references: [id])
+  images     ProductImage[]
+  variants   ProductVariant[]
+  orderItems OrderItem[]
+
+  @@index([categoryId])
+  @@index([collectionId])
+  @@index([status])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  assetId   String?
+  url       String
+  alt       String  @default("")
+  sortOrder Int     @default(0)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  asset   Asset?  @relation(fields: [assetId], references: [id], onDelete: SetNull)
+
+  @@index([productId])
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  productId String
+  size      String
+  color     String
+  colorHex  String?
+  sku       String  @unique
+  stock     Int     @default(0)
+  priceDelta Int    @default(0)
+  isActive  Boolean @default(true)
+
+  product    Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItems OrderItem[]
+
+  @@index([productId])
+}
+
+model Banner {
+  id             String    @id @default(cuid())
+  name           String
+  location       String    @default("HOMEPAGE_HERO") // HOMEPAGE_HERO | HOMEPAGE_PROMO | SHOP | COLLECTIONS | ANNOUNCEMENT
+  kicker         String?
+  title          String
+  subtitle       String?
+  ctaLabel       String?
+  ctaHref        String?
+  secondaryLabel String?
+  secondaryHref  String?
+  imageUrl       String
+  mobileImageUrl String?
+  focalX         Float     @default(50)
+  focalY         Float     @default(50)
+  scale          Int       @default(100)
+  height         String    @default("large") // compact | medium | large | full
+  overlay        Int       @default(35)
+  textAlign      String    @default("left") // left | center
+  isActive       Boolean   @default(true)
+  startsAt       DateTime?
+  endsAt         DateTime?
+  sortOrder      Int       @default(0)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([location])
+}
+
+/// Editable homepage blocks. `type` maps to a renderer in the section registry.
+model HomeSection {
+  id             String   @id @default(cuid())
+  type           String
+  eyebrow        String?
+  title          String?
+  subtitle       String?
+  body           String?
+  imageUrl       String?
+  mobileImageUrl String?
+  ctaLabel       String?
+  ctaHref        String?
+  secondaryLabel String?
+  secondaryHref  String?
+  settings       String   @default("{}")
+  sortOrder      Int      @default(0)
+  isEnabled      Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+/// Singleton row `site`. Holds draft + published appearance configuration so
+/// admins can preview changes before publishing.
+model SiteTheme {
+  id          String    @id @default("site")
+  draft       String
+  published   String
+  publishedAt DateTime?
+  updatedAt   DateTime  @updatedAt
+}
+
+/// Lightweight CMS pages beyond the structured marketing pages.
+model CmsPage {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  subtitle       String?
+  heroImageUrl   String?
+  content        String   @default("")
+  seoTitle       String?
+  seoDescription String?
+  status         String   @default("DRAFT") // DRAFT | PUBLISHED
+  updatedAt      DateTime @updatedAt
+  createdAt      DateTime @default(now())
+}
+
+/// Wholesale, manufacturing and general contact submissions.
+model Inquiry {
+  id               String   @id @default(cuid())
+  reference        String   @unique
+  type             String   @default("MANUFACTURING") // MANUFACTURING | WHOLESALE | CONTACT
+  name             String
+  businessName     String?
+  email            String
+  phone            String?
+  country          String?
+  cooperationType  String?
+  productType      String?
+  quantity         String?
+  fabricOwnership  String?
+  message          String
+  notes            String?
+  attachmentUrl    String?
+  status           String   @default("NEW") // NEW | REVIEWING | QUOTED | WON | CLOSED
+  adminNote        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([type])
+  @@index([status])
+}
+
+model Order {
+  id            String   @id @default(cuid())
+  orderNumber   String   @unique
+  userId        String?
+  customerName  String
+  email         String
+  phone         String
+  company       String?
+  addressLine1  String
+  addressLine2  String?
+  city          String
+  region        String?
+  postalCode    String?
+  country       String
+  notes         String?
+  subtotal      Int
+  shipping      Int      @default(0)
+  total         Int
+  currency      String   @default("USD")
+  status        String   @default("PENDING") // PENDING | CONFIRMED | IN_PRODUCTION | SHIPPED | COMPLETED | CANCELLED
+  paymentStatus String   @default("UNPAID") // UNPAID | PAID | REFUNDED
+  channel       String   @default("RETAIL") // RETAIL | WHOLESALE
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user  User?       @relation(fields: [userId], references: [id], onDelete: SetNull)
+  items OrderItem[]
+
+  @@index([status])
+  @@index([userId])
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  productId String?
+  variantId String?
+  name      String
+  size      String?
+  color     String?
+  sku       String?
+  unitPrice Int
+  quantity  Int
+  lineTotal Int
+
+  order   Order           @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product?        @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+}

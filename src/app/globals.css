@@ -1,0 +1,512 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ivory: var(--bg);
+  --color-surface: var(--surface);
+  --color-sage: var(--sage);
+  --color-taupe: var(--taupe);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-heading);
+  --font-serif: var(--font-heading);
+  --radius-base: var(--radius);
+}
+
+:root {
+  /* Fallbacks — the root layout overrides these with published theme values. */
+  --ink: #202321;
+  --bg: #f2efe8;
+  --surface: #f7f5f0;
+  --sage: #788073;
+  --taupe: #b6aa98;
+  --muted: #6c6f68;
+  --line: #d9d3c7;
+  --accent: #202321;
+  --on-accent: #f2efe8;
+
+  --font-body: var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-vazir), ui-sans-serif, system-ui, sans-serif;
+
+  --body-size: 16px;
+  --h1-size: 68px;
+  --h2-size: 46px;
+  --h3-size: 28px;
+  --heading-weight: 500;
+  --body-weight: 400;
+  --heading-lh: 1.32;
+  --body-lh: 1.9;
+  --tracking-heading: 0em;
+
+  --radius: 2px;
+  --section-space: 112px;
+  --container: 1440px;
+}
+
+* {
+  border-color: var(--line);
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-weight: var(--body-weight);
+  font-size: var(--body-size);
+  line-height: var(--body-lh);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--ink);
+  color: var(--bg);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-heading);
+  font-weight: var(--heading-weight);
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--heading-lh);
+}
+
+.container-hiva {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: clamp(1.15rem, 4vw, 3.5rem);
+}
+
+.type-h1 {
+  font-size: clamp(calc(var(--h1-size) * 0.5), 7.4vw, var(--h1-size));
+}
+
+.type-h2 {
+  font-size: clamp(calc(var(--h2-size) * 0.6), 5vw, var(--h2-size));
+}
+
+.type-h3 {
+  font-size: clamp(calc(var(--h3-size) * 0.8), 3vw, var(--h3-size));
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--sage);
+  line-height: 1.6;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  min-height: 2.9rem;
+  padding: 0.8rem 1.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1.4;
+  transition:
+    background-color 240ms ease,
+    color 240ms ease,
+    border-color 240ms ease,
+    opacity 240ms ease;
+  cursor: pointer;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: transparent;
+  color: var(--ink);
+}
+
+.btn-outline {
+  background: transparent;
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.btn-outline:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+.btn-light {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--bg);
+}
+
+.btn-light:hover:not(:disabled) {
+  background: transparent;
+  color: var(--bg);
+}
+
+.btn-ghost-light {
+  background: transparent;
+  color: var(--bg);
+  border-color: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+
+.btn-ghost-light:hover:not(:disabled) {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.btn-sm {
+  min-height: 2.3rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.72rem;
+}
+
+.link-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  padding-bottom: 0.28rem;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  transition: border-color 200ms ease;
+}
+
+.link-underline:hover {
+  border-color: currentColor;
+}
+
+/* ---------- Forms ---------- */
+.field-label {
+  display: block;
+  font-size: 0.76rem;
+  letter-spacing: 0;
+  color: var(--muted);
+  margin-bottom: 0.45rem;
+  font-weight: 500;
+}
+
+.field {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.65rem 0.9rem;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  color: var(--ink);
+  font-size: 0.95rem;
+  font-family: var(--font-body);
+  transition: border-color 180ms ease;
+}
+
+.field:hover {
+  border-color: color-mix(in srgb, var(--ink) 30%, var(--line));
+}
+
+.field:focus {
+  outline: 2px solid color-mix(in srgb, var(--sage) 60%, transparent);
+  outline-offset: 1px;
+  border-color: var(--sage);
+}
+
+.field::placeholder {
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+
+textarea.field {
+  min-height: 8rem;
+  resize: vertical;
+}
+
+select.field {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+    linear-gradient(135deg, var(--muted) 50%, transparent 50%);
+  background-position:
+    left 18px center,
+    left 13px center;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-inline-start: 2.1rem;
+  padding-inline-end: 0.9rem;
+}
+
+/* ---------- Motion ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 900ms cubic-bezier(0.22, 0.8, 0.3, 1),
+    transform 900ms cubic-bezier(0.22, 0.8, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes hiva-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hiva-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.hero-enter {
+  animation: hiva-fade-up 1s cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.hero-enter-late {
+  animation: hiva-fade-up 1s cubic-bezier(0.22, 0.8, 0.3, 1) 0.25s both;
+}
+
+.hero-rule {
+  transform-origin: right;
+  animation: hiva-line 1.4s cubic-bezier(0.22, 0.8, 0.3, 1) 0.5s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .hero-enter,
+  .hero-enter-late,
+  .hero-rule {
+    animation: none;
+  }
+}
+
+/* ---------- Editorial helpers ---------- */
+.img-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.hairline {
+  border-top: 1px solid var(--line);
+}
+
+.brand-wordmark {
+  font-family: var(--font-instrument), ui-serif, Georgia, serif !important;
+  letter-spacing: 0.3em !important;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Persian script must never be tracked: it breaks letter joins. */
+.site-root [class*="tracking-"],
+.site-root .uppercase {
+  letter-spacing: 0 !important;
+}
+
+.site-root .eyebrow {
+  text-transform: none;
+}
+
+/* ---------- Admin shell ---------- */
+.admin-body {
+  background: #f6f4ef;
+  color: #1f211f;
+  font-family: var(--font-vazir), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.88rem;
+  line-height: 1.75;
+}
+
+/* Persian panel: no letter tracking or uppercasing on Persian labels. */
+.admin-body [class*="tracking-"],
+.admin-body .uppercase {
+  letter-spacing: 0 !important;
+}
+
+/* Latin brand wordmark keeps its designed tracking. */
+.admin-body .admin-brand {
+  letter-spacing: 0.32em !important;
+}
+
+.admin-body .admin-label,
+.admin-body .admin-table th {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.72rem;
+}
+
+.admin-body .admin-input,
+.admin-body .admin-btn,
+.admin-body input,
+.admin-body textarea,
+.admin-body select {
+  font-family: inherit;
+}
+
+.admin-body .field {
+  min-height: 2.4rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.85rem;
+  background: #fff;
+}
+
+.admin-body textarea.field {
+  min-height: 6rem;
+}
+
+.admin-card {
+  background: #fff;
+  border: 1px solid #e5e0d6;
+  border-radius: 6px;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.admin-table th {
+  text-align: start;
+  font-weight: 500;
+  font-size: 0.7rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #7b7c76;
+  padding: 0.7rem 0.9rem;
+  border-bottom: 1px solid #e9e4da;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 0.8rem 0.9rem;
+  border-bottom: 1px solid #f0ece3;
+  vertical-align: middle;
+}
+
+.admin-table tr:hover td {
+  background: #faf8f4;
+}
+
+.admin-label {
+  display: block;
+  font-size: 0.72rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #75766f;
+  margin-bottom: 0.35rem;
+  font-weight: 500;
+}
+
+.admin-input {
+  width: 100%;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.65rem;
+  background: #fff;
+  border: 1px solid #ddd7cb;
+  border-radius: 4px;
+  font-size: 0.85rem;
+  color: #1f211f;
+}
+
+.admin-input:focus {
+  outline: 2px solid #c7cdc0;
+  outline-offset: 0;
+}
+
+.admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 160ms ease, opacity 160ms ease;
+}
+
+.admin-btn-primary {
+  background: #202321;
+  color: #f7f5f0;
+}
+
+.admin-btn-primary:hover {
+  background: #35382f;
+}
+
+.admin-btn-ghost {
+  background: #fff;
+  border-color: #ddd7cb;
+  color: #33352f;
+}
+
+.admin-btn-ghost:hover {
+  background: #f6f3ec;
+}
+
+.admin-btn-danger {
+  background: #fff;
+  border-color: #e3c4bd;
+  color: #99372a;
+}
+
+.admin-btn-danger:hover {
+  background: #fbeeea;
+}
+
+/* scrollbars in admin */
+.admin-body ::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+.admin-body ::-webkit-scrollbar-thumb {
+  background: #d5cfc2;
+  border-radius: 8px;
+}
